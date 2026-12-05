@@ -1,0 +1,4 @@
+{
+  "name": "PipelineLab",
+  "description": "Visual node-based drag-and-drop machine learning pipeline studio powered by TorchJS, Drizzle ORM, PostgreSQL, and RustFS."
+}
