@@ -16,6 +16,8 @@
 
 ---
 
+> **Demo account:** `demo@pipelinelab.local` / `demo1234` — shown on the login screen with one-click access. Frontend-only demo with labeled sample data; it grants no server access.
+
 ## Interface & Workflow Showcase
 
 <p align="center">

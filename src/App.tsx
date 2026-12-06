@@ -297,6 +297,14 @@ export default function App() {
 
   // Pipeline Actions
   const handleSave = async (asNew = false) => {
+    if (user?.email === 'demo@pipelinelab.local') {
+      if (asNew) setTitle(`${title} (Copy)`);
+      setSavedSnapshot(JSON.parse(JSON.stringify(graph)));
+      setStatusText('Saved (demo)');
+      setSavedAtText(formatDraftTime(new Date()));
+      showToast('Demo mode: saved locally only — sample data, not persisted to a server.');
+      return;
+    }
     if (!user) {
       setAuthModalOpen(true);
       showToast('Sign in to save experiments to PostgreSQL.');
@@ -357,7 +365,7 @@ export default function App() {
 
       if (res.status === 'finished') {
         showToast(`Pipeline completed in ${res.durationMs} ms (TorchJS Engine).`);
-        if (user) refreshWorkspaceData(user);
+        if (user && user.email !== 'demo@pipelinelab.local') refreshWorkspaceData(user);
       } else {
         const failed = Object.values(res.nodeResults).find((r) => r.status === 'error');
         showToast(failed?.errorMessage || 'Pipeline execution failed.', 'error');
@@ -823,8 +831,12 @@ export default function App() {
         onClose={() => setAuthModalOpen(false)}
         onSuccess={(signedInUser) => {
           setUser(signedInUser);
-          refreshWorkspaceData(signedInUser);
-          showToast(`Signed in as ${signedInUser.displayName}`);
+          if (signedInUser.email === 'demo@pipelinelab.local') {
+            showToast('Demo mode: signed in as Demo User with sample pipeline data.');
+          } else {
+            refreshWorkspaceData(signedInUser);
+            showToast(`Signed in as ${signedInUser.displayName}`);
+          }
         }}
       />
 

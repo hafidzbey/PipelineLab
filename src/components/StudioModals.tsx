@@ -27,8 +27,21 @@ export const AuthModal: React.FC<{
 
   if (!open) return null;
 
+  const enterDemo = () => {
+    api.setToken(null);
+    onSuccess(
+      { id: 'demo', email: 'demo@pipelinelab.local', displayName: 'Demo User', role: 'demo' },
+      'demo-frontend-only'
+    );
+    onClose();
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === 'login' && email.trim().toLowerCase() === 'demo@pipelinelab.local' && password === 'demo1234') {
+      enterDemo();
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
@@ -111,6 +124,19 @@ export const AuthModal: React.FC<{
           >
             {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
+
+          <div className="p-3 bg-[#FFF8E1] border border-[#F2C94C] text-[12px] text-[#6B5410]">
+            <p className="font-semibold">Demo account</p>
+            <p className="mt-1 font-mono text-[11.5px]">demo@pipelinelab.local / demo1234</p>
+            <p className="mt-1">Frontend-only demo with sample pipeline data — no server access.</p>
+            <button
+              type="button"
+              onClick={enterDemo}
+              className="mt-2 w-full h-[32px] bg-[#B7791F] hover:bg-[#9A6518] text-white text-[13px] font-medium transition-colors"
+            >
+              Use demo account
+            </button>
+          </div>
 
           <div className="pt-2 border-t border-[#EEEEEE] text-[12px] text-[#666666] flex items-center justify-between">
             <span>{mode === 'login' ? 'New to Dynamic ML Studio?' : 'Already have an account?'}</span>
