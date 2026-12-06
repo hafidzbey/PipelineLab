@@ -29,9 +29,13 @@ class ApiClient {
     }
 
     const res = await fetch(url, { ...options, headers });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || `Request failed with status ${res.status}`);
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data === null || typeof data !== 'object') {
+      // Backend absent (e.g. frontend-only hosting returns 404/HTML for /api/*):
+      // throw instead of returning {} so state never becomes undefined.
+      throw new Error(
+        (data && data.error) || `Request failed with status ${res.status}`
+      );
     }
     return data as T;
   }

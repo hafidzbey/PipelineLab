@@ -80,6 +80,7 @@ export default function App() {
   const [models, setModels] = useState<TrainedModelRecord[]>([]);
   const [webServices, setWebServices] = useState<WebServiceRecord[]>([]);
   const [runs, setRuns] = useState<any[]>([]);
+  const [demoMode, setDemoMode] = useState(false);
 
   // Execution State
   const [isRunning, setIsRunning] = useState(false);
@@ -109,8 +110,9 @@ export default function App() {
   const refreshWorkspaceData = useCallback(async (signedInUser: AuthUser | null) => {
     try {
       const [expRes, dsRes] = await Promise.all([api.listExperiments(), api.listDatasets()]);
-      setExperiments(expRes.experiments);
-      setDatasets(dsRes.datasets);
+      setExperiments(Array.isArray(expRes?.experiments) ? expRes.experiments : []);
+      setDatasets(Array.isArray(dsRes?.datasets) ? dsRes.datasets : []);
+      setDemoMode(false);
 
       if (signedInUser) {
         const [mRes, wRes, rRes] = await Promise.all([
@@ -118,21 +120,53 @@ export default function App() {
           api.listWebServices(),
           api.listRuns(),
         ]);
-        setModels(mRes.models);
-        setWebServices(wRes.webServices);
-        setRuns(rRes.runs);
+        setModels(Array.isArray(mRes?.models) ? mRes.models : []);
+        setWebServices(Array.isArray(wRes?.webServices) ? wRes.webServices : []);
+        setRuns(Array.isArray(rRes?.runs) ? rRes.runs : []);
       } else {
         setModels([]);
         setWebServices([]);
         setRuns([]);
       }
     } catch {
-      // ignore initial transient errors
+      // Backend unreachable (frontend-only hosting): render with labeled
+      // sample data instead of leaving collections undefined.
+      setDemoMode(true);
+      setExperiments([
+        {
+          id: 'sample-getting-started',
+          title: 'Getting Started with Dynamic ML Studio (demo sample)',
+          description: 'Demo sample experiment — backend not connected.',
+          status: 'In draft',
+          isSample: true,
+          graphJson: JSON.parse(JSON.stringify(DEFAULT_GETTING_STARTED_GRAPH)),
+          updatedAt: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+        },
+      ]);
+      setDatasets([
+        {
+          id: 'sample-adult-census',
+          name: 'Adult Census Income (demo sample)',
+          description: 'Demo sample dataset — backend not connected.',
+          format: 'csv',
+          rowCount: 32561,
+          columnCount: 15,
+          columns: [],
+          rustfsKey: '',
+          sizeBytes: 0,
+          isSample: true,
+          createdAt: new Date().toISOString(),
+        },
+      ]);
+      setModels([]);
+      setWebServices([]);
+      setRuns([]);
     }
   }, []);
 
   useEffect(() => {
-    api.health().then(setInfraHealth).catch(() => null);
+    api.health().then((h) => setInfraHealth(h && typeof h === 'object' ? h : null)).catch(() => null);
     refreshWorkspaceData(null);
   }, [refreshWorkspaceData]);
 
@@ -153,7 +187,7 @@ export default function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const userDatasets = useMemo(() => datasets.filter((d) => !d.isSample), [datasets]);
+  const userDatasets = useMemo(() => (Array.isArray(datasets) ? datasets : []).filter((d) => !d.isSample), [datasets]);
 
   const selectedNode = useMemo(
     () => graph.nodes.find((n) => n.id === graph.selectedNodeId) || null,
@@ -500,6 +534,12 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {demoMode && (
+        <div className="shrink-0 bg-[#FFF8E1] border-b border-[#F2C94C] text-[#6B5410] text-[12px] px-3 py-1.5 text-center">
+          Demo mode — sample data, backend not connected
+        </div>
+      )}
 
       {/* ================= MAIN WORKSPACE BODY ================= */}
       <div className="flex-1 flex min-h-0 relative overflow-hidden">

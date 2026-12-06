@@ -180,7 +180,7 @@ export const PaletteSidebar: React.FC<PaletteSidebarProps> = ({
         {isOpen && (
           <div className="mt-0.5">
             {/* Inject My RustFS Datasets under Saved Datasets */}
-            {pathKey === 'Saved Datasets' && userDatasets.length > 0 && (
+            {pathKey === 'Saved Datasets' && Array.isArray(userDatasets) && userDatasets.length > 0 && (
               <div className="mb-1">
                 <button
                   type="button"

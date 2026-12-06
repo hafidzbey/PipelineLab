@@ -216,7 +216,7 @@ export const PipelineCanvas: React.FC<PipelineCanvasProps> = ({
   const matchingNodeIds = useMemo(() => {
     const q = canvasSearch.trim().toLowerCase();
     if (!q) return null;
-    return new Set(graph.nodes.filter((n) => n.label.toLowerCase().includes(q)).map((n) => n.id));
+    return new Set((graph?.nodes ?? []).filter((n) => n.label.toLowerCase().includes(q)).map((n) => n.id));
   }, [canvasSearch, graph.nodes]);
 
   const renderEdgePath = (x1: number, y1: number, x2: number, y2: number) => {
